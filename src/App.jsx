@@ -1,43 +1,49 @@
-import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Navbar from "./components/Navbar/Navbar";
-import Intro from "./components/Intro/Intro";
-import About from "./components/About/About";
-import Skill from "./components/Skills/Skill";
-import Projects from "./components/Projects/Projects";
-import Experience from "./components/Experience/Experience";
-import Contact from "./components/Contact/Contact";
-import "./App.css";
+import { useEffect, useState } from "react";
+import { Skills, Education, Projects, Experience, Certificates, Contact } from "./pages";
 
-function App() {
-  // Dark mode state
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("darkMode") === "true";
-  });
+const pages = { skills: Skills, education: Education, projects: Projects, experience: Experience, certificates: Certificates, contact: Contact };
+const stars = Array.from({ length: 90 }, (_, i) => ({
+  left: `${(i * 61.8) % 100}%`, top: `${(i * 37.7) % 100}%`,
+  animationDelay: `${(i % 9) * 0.7}s`, width: 1 + (i % 3), height: 1 + (i % 3),
+}));
+const read = () => window.location.hash.replace(/^#\/?/, "");
 
-  useEffect(() => {
-    if (darkMode) {
-      document.body.setAttribute("data-theme", "dark");
-    } else {
-      document.body.removeAttribute("data-theme");
-    }
-    localStorage.setItem("darkMode", darkMode);
-  }, [darkMode]);
-
+function Home() {
   return (
-    <Router>
-      <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
-
-      <Routes>
-        <Route path="/" element={<Intro />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/skills" element={<Skill />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/experience" element={<Experience />} />
-        <Route path="/contact" element={<Contact />} />
-      </Routes>
-    </Router>
+    <div className="hero">
+      <div>
+        <h1>Sahasra Oliyarasi MJ</h1>
+        <p>Full-stack developer and final-year CSE student. I build web apps that help people keep habits, practise English and spot fake internships.</p>
+        <a className="btn gold" href="#/projects">View projects</a>
+        <a className="btn" href="/Resume.pdf" download>Download resume</a>
+      </div>
+      <div className="moon" role="img" aria-label="Moon"><span /></div>
+    </div>
   );
 }
 
-export default App;
+export default function App() {
+  const [route, setRoute] = useState(read);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    const change = () => { setRoute(read()); setMenu(false); window.scrollTo({ top: 0, behavior: "instant" }); };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const Page = pages[route] || Home;
+
+  return (
+    <>
+      <div className="sky" aria-hidden="true">{stars.map((s, i) => <i key={i} style={s} />)}</div>
+      <header>
+        <a className="logo" href="#/">Sahasra</a>
+        <button className="menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}>{menu ? "Close" : "Menu"}</button>
+        <nav id="nav" className={menu ? "open" : ""}>{Object.keys(pages).map((n) => (
+          <a key={n} onClick={() => setMenu(false)} href={`#/${n}`} aria-current={route === n ? "page" : undefined}>{n[0].toUpperCase() + n.slice(1)}</a>
+        ))}</nav>
+      </header>
+      {pages[route] && <div className="comet" key={"c" + route} aria-hidden="true" />}
+      <main key={route} className={pages[route] ? "page" : ""}><Page /></main>
+    </>
+  );
+}
